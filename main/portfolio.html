@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taniya API Gateway</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+<!-- ============================= -->
+<!-- LOADER -->
+<!-- ============================= -->
+
+<div id="loader">
+
+    <div class="loader-terminal">
+
+        <div class="loader-title">
+            Installing Postman to understand Taniya Paul...
+        </div>
+
+        <div class="loader-lines">
+            <div class="loader-line">Loading collections...</div>
+            <div class="loader-line">Fetching profile...</div>
+            <div class="loader-line">Connecting to PROD...</div>
+            <div class="loader-line">GET /who-am-i</div>
+            <div class="loader-line success">200 OK</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ============================= -->
+<!-- CUSTOM CURSOR -->
+<!-- ============================= -->
+
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- ============================= -->
+<!-- COMMAND PALETTE -->
+<!-- ============================= -->
+
+<!--<div id="commandPalette" class="hidden">-->
+
+<!--    <div class="command-container">-->
+
+<!--        <label for="commandInput"></label><input-->
+<!--                type="text"-->
+<!--                id="commandInput"-->
+<!--                placeholder="Type a command..."-->
+<!--        >-->
+
+<!--        <div class="command-list">-->
+
+<!--            <div class="command-item">-->
+<!--                open projects-->
+<!--            </div>-->
+
+<!--            <div class="command-item">-->
+<!--                open skills-->
+<!--            </div>-->
+
+<!--            <div class="command-item">-->
+<!--                open architecture-->
+<!--            </div>-->
+
+<!--            <div class="command-item">-->
+<!--                download resume-->
+<!--            </div>-->
+
+<!--            <div class="command-item">-->
+<!--                hire taniya-->
+<!--            </div>-->
+
+<!--        </div>-->
+
+<!--    </div>-->
+
+<!--</div>-->
+
+<!-- ============================= -->
+<!-- APP -->
+<!-- ============================= -->
+
+<div id="app" class="hidden">
+
+    <!-- TOP BAR -->
+
+    <header class="topbar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-code"></i>
+            Taniya API Gateway
+
+        </div>
+
+        <div class="top-actions">
+
+            <button id="recruiterBtn" class="mode-btn active">
+                Recruiter View
+            </button>
+
+            <button id="developerBtn" class="mode-btn">
+                Developer View
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- MAIN -->
+
+    <main class="layout">
+
+        <!-- ==================== -->
+        <!-- SIDEBAR -->
+        <!-- ==================== -->
+
+        <aside class="sidebar">
+
+            <div class="collection-title">
+                Explore Taniya
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="who-am-i">
+                GET /who-am-i
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="about-me">
+                GET /about-me
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="experience">
+                GET /experience
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="skills">
+                GET /skills
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="projects">
+                GET /projects
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="architecture">
+                GET /architecture
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="certifications">
+                GET /certifications
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="hire-me">
+                GET /hire-me
+            </div>
+
+            <div class="endpoint"
+                 data-endpoint="contact">
+                POST /contact
+            </div>
+
+        </aside>
+
+        <!-- ==================== -->
+        <!-- REQUEST PANEL -->
+        <!-- ==================== -->
+
+        <section class="request-panel">
+
+            <div class="panel-header">
+                Request
+            </div>
+
+            <div class="request-bar">
+
+                <select id="methodSelect">
+
+                    <option>GET</option>
+                    <option>POST</option>
+                    <option>DELETE</option>
+
+                </select>
+
+                <input
+                        id="requestUrl"
+                        type="text"
+                        list="endpointSuggestions"
+                        placeholder="/who-am-i"
+                >
+
+                <datalist id="endpointSuggestions">
+
+                    <option value="/who-am-i">
+                    <option value="/about-me">
+                    <option value="/experience">
+                    <option value="/skills">
+                    <option value="/projects">
+                    <option value="/architecture">
+                    <option value="/certifications">
+                    <option value="/hire-me">
+                    <option value="/contact">
+
+                </datalist>
+
+                <button id="sendBtn">
+                    Send
+                </button>
+
+            </div>
+
+            <div class="request-body">
+
+                <pre>{
+  "environment": "PROD",
+  "version": "v5"
+}</pre>
+
+            </div>
+
+        </section>
+
+        <!-- ==================== -->
+        <!-- RESPONSE PANEL -->
+        <!-- ==================== -->
+
+        <section class="response-panel">
+
+            <div class="response-top">
+
+                <div id="statusCode">
+                    200 OK
+                </div>
+
+                <div class="response-meta">
+
+                    <span id="latency">
+                        0ms
+                    </span>
+
+                    <span id="payloadSize">
+                        0 KB
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div id="responseOutput">
+
+<pre>{
+  "message": "Welcome",
+  "endpoint": "/who-am-i"
+}</pre>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

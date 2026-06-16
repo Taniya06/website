@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Taniya Paul — Solution Architect & Senior Java Backend Engineer. 5 years of experience in microservices, Kafka, GCP, and cloud-native systems."/>
+    <title>Taniya Paul — API Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+          --bg:#0d0e11;
+          --bg-surface:#13151a;
+          --bg-elevated:#1a1d24;
+          --bg-panel:#161820;
+          --border:#1f2230;
+          --border-subtle:#1a1d26;
+          --text-primary:#e8eaf0;
+          --text-secondary:#8b909e;
+          --text-muted:#555a6e;
+          --accent:#ef6c35;
+          --accent-dim:rgba(239,108,53,0.12);
+          --accent-glow:rgba(239,108,53,0.08);
+          --green:#22c55e;
+          --green-dim:rgba(34,197,94,0.1);
+          --blue:#60a5fa;
+          --blue-dim:rgba(96,165,250,0.1);
+          --purple:#a78bfa;
+          --purple-dim:rgba(167,139,250,0.1);
+          --yellow:#fbbf24;
+          --red:#f87171;
+          --font-sans:'Inter',sans-serif;
+          --font-mono:'JetBrains Mono',monospace;
+          --radius:6px;
+          --radius-lg:10px;
+          --panel-left:240px;
+          --panel-right:340px;
+        }
+        html,body{height:100%;background:var(--bg);color:var(--text-primary);font-family:var(--font-sans);font-size:13px;line-height:1.6;overflow:hidden}
+
+        /* ── LOADER ── */
+        #loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity 0.6s ease}
+        #loader.fade-out{opacity:0;pointer-events:none}
+        .loader-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+        .loader-logo-icon{width:32px;height:32px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:500;color:#fff}
+        .loader-logo-text{font-family:var(--font-mono);font-size:15px;color:var(--text-primary);letter-spacing:-0.3px}
+        .loader-lines{width:420px;display:flex;flex-direction:column;gap:10px}
+        .loader-line{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);opacity:0;transform:translateY(4px);transition:all 0.3s ease}
+        .loader-line.visible{opacity:1;transform:translateY(0)}
+        .loader-line .method{color:var(--accent)}
+        .loader-line .status{color:var(--green)}
+        .loader-progress{width:420px;height:2px;background:var(--border);border-radius:1px;overflow:hidden}
+        .loader-bar{height:100%;background:var(--accent);border-radius:1px;width:0;transition:width 0.4s ease}
+        .loader-status{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+        .loader-ok{font-family:var(--font-mono);font-size:24px;color:var(--green);opacity:0;transition:opacity 0.4s ease;margin-top:4px}
+        .loader-ok.visible{opacity:1}
+
+        /* ── CURSOR ── */
+        #cursor-dot{position:fixed;width:8px;height:8px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);transition:transform 0.1s ease,width 0.2s ease,height 0.2s ease,background 0.2s ease}
+        #cursor-ring{position:fixed;width:28px;height:28px;border:1.5px solid rgba(239,108,53,0.4);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width 0.25s ease,height 0.25s ease,border-color 0.2s ease}
+        body.cursor-download #cursor-dot{background:var(--blue);width:10px;height:10px}
+        body.cursor-download #cursor-ring{border-color:rgba(96,165,250,0.5);width:36px;height:36px}
+        body.cursor-message #cursor-dot{background:var(--green);width:10px;height:10px}
+        body.cursor-message #cursor-ring{border-color:rgba(34,197,94,0.5);width:36px;height:36px}
+        body.cursor-expand #cursor-dot{width:4px;height:4px}
+        body.cursor-expand #cursor-ring{width:44px;height:44px;border-color:rgba(239,108,53,0.6)}
+
+        /* ── APP SHELL ── */
+        #app{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity 0.6s ease}
+        #app.visible{opacity:1}
+
+        /* ── TOPBAR ── */
+        #topbar{height:44px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:0;flex-shrink:0;background:var(--bg-surface)}
+        .tb-logo{display:flex;align-items:center;gap:8px;padding-right:16px;border-right:1px solid var(--border)}
+        .tb-logo-icon{width:22px;height:22px;background:var(--accent);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+        .tb-logo-name{font-size:13px;font-weight:500;color:var(--text-primary);letter-spacing:-0.2px}
+        .tb-env{display:flex;align-items:center;gap:6px;padding:0 16px;border-right:1px solid var(--border)}
+        .env-badge{font-family:var(--font-mono);font-size:10px;font-weight:500;padding:2px 7px;border-radius:3px;background:var(--green-dim);color:var(--green);letter-spacing:0.3px}
+        .env-version{font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+        .tb-spacer{flex:1}
+        .mode-toggle{display:flex;align-items:center;gap:2px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:6px;padding:3px;margin-right:12px}
+        .mode-btn{font-size:11px;font-weight:500;padding:4px 10px;border-radius:4px;border:none;background:transparent;color:var(--text-secondary);cursor:pointer;transition:all 0.2s ease;letter-spacing:0.1px}
+        .mode-btn.active{background:var(--bg-surface);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+        .tb-kbd{display:flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border);border-radius:5px;cursor:pointer;transition:all 0.2s ease;background:transparent}
+        .tb-kbd:hover{background:var(--bg-elevated);border-color:var(--accent)}
+        .tb-kbd span{font-size:10px;color:var(--text-muted)}
+        .kbd{font-family:var(--font-mono);font-size:9px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--text-secondary)}
+
+        /* ── THREE-COLUMN LAYOUT ── */
+        #columns{flex:1;display:flex;overflow:hidden}
+
+        /* ── LEFT PANEL ── */
+        #left{width:var(--panel-left);flex-shrink:0;border-right:1px solid var(--border);background:var(--bg-panel);overflow-y:auto;display:flex;flex-direction:column}
+        #left::-webkit-scrollbar{width:3px}
+        #left::-webkit-scrollbar-track{background:transparent}
+        #left::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+        .left-header{padding:12px 14px 8px;border-bottom:1px solid var(--border-subtle)}
+        .left-header-title{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:0.8px;text-transform:uppercase}
+        .collections{padding:8px 0}
+        .collection-group{margin-bottom:2px}
+        .collection-label{display:flex;align-items:center;gap:6px;padding:5px 14px;cursor:pointer;transition:background 0.15s ease;border-radius:0}
+        .collection-label:hover{background:var(--bg-elevated)}
+        .collection-icon{font-size:11px}
+        .collection-title{font-size:12px;font-weight:500;color:var(--text-secondary);flex:1}
+        .collection-chevron{font-size:9px;color:var(--text-muted);transition:transform 0.2s ease}
+        .collection-group.open .collection-chevron{transform:rotate(90deg)}
+        .endpoints{padding:2px 0}
+        .endpoint{display:flex;align-items:center;gap:7px;padding:5px 14px 5px 28px;cursor:pointer;transition:all 0.15s ease;position:relative}
+        .endpoint:hover{background:var(--bg-elevated)}
+        .endpoint.active{background:var(--accent-dim)}
+        .endpoint.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);border-radius:0 1px 1px 0}
+        .method-badge{font-family:var(--font-mono);font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;min-width:30px;text-align:center;letter-spacing:0.2px}
+        .method-get{background:rgba(34,197,94,0.12);color:var(--green)}
+        .method-post{background:rgba(251,191,36,0.12);color:var(--yellow)}
+        .endpoint-path{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}
+        .endpoint.active .endpoint-path{color:var(--text-primary)}
+
+        /* ── CENTER PANEL ── */
+        #center{flex:1;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--border);overflow:hidden}
+        .req-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+        .req-method{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--green);background:var(--green-dim);padding:4px 10px;border-radius:4px}
+        .req-method.post{color:var(--yellow);background:rgba(251,191,36,0.1)}
+        .req-url{font-family:var(--font-mono);font-size:13px;color:var(--text-primary);flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:6px 12px;letter-spacing:-0.2px}
+        .req-send{background:var(--accent);color:#fff;border:none;padding:6px 16px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s ease;font-family:var(--font-sans);white-space:nowrap}
+        .req-send:hover{background:#d9571f;transform:translateY(-1px)}
+        .req-send:active{transform:translateY(0)}
+        .req-tabs{display:flex;align-items:center;gap:0;padding:0 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+        .req-tab{font-size:11px;font-weight:500;color:var(--text-muted);padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s ease;letter-spacing:0.1px}
+        .req-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+        .req-tab:hover:not(.active){color:var(--text-secondary)}
+        .req-body{flex:1;overflow-y:auto;padding:20px}
+        .req-body::-webkit-scrollbar{width:3px}
+        .req-body::-webkit-scrollbar-thumb{background:var(--border)}
+        .params-table{width:100%;border-collapse:collapse}
+        .params-table th{font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+        .params-table td{padding:7px 10px;border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}
+        .params-table td:first-child{color:var(--text-primary)}
+        .param-required{font-size:9px;color:var(--accent);background:var(--accent-dim);padding:1px 5px;border-radius:3px;font-family:var(--font-sans);font-weight:500;font-style:normal}
+
+        /* Section content */
+        .section-content{display:none}
+        .section-content.active{display:block}
+        .content-section{margin-bottom:28px}
+        .content-section-title{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:0.7px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+        .content-section-title::after{content:'';flex:1;height:1px;background:var(--border-subtle)}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .info-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+        .info-card-label{font-size:10px;color:var(--text-muted);margin-bottom:4px;letter-spacing:0.3px}
+        .info-card-value{font-size:13px;font-weight:500;color:var(--text-primary)}
+        .info-card-value.accent{color:var(--accent)}
+        .info-card-value.green{color:var(--green)}
+        .skills-grid{display:flex;flex-wrap:wrap;gap:6px}
+        .skill-chip{font-family:var(--font-mono);font-size:10px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--text-secondary);background:var(--bg-elevated);transition:all 0.2s ease;cursor:default}
+        .skill-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+        .skill-chip.core{border-color:rgba(239,108,53,0.3);color:var(--accent);background:var(--accent-dim)}
+        .timeline{display:flex;flex-direction:column;gap:0}
+        .timeline-item{display:flex;gap:14px;padding-bottom:20px;position:relative}
+        .timeline-item::before{content:'';position:absolute;left:17px;top:28px;bottom:0;width:1px;background:var(--border)}
+        .timeline-item:last-child::before{display:none}
+        .timeline-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--bg-elevated)}
+        .timeline-dot.prev{background:var(--text-muted)}
+        .timeline-body{flex:1}
+        .timeline-role{font-size:13px;font-weight:500;color:var(--text-primary)}
+        .timeline-company{font-size:11px;color:var(--accent);margin-top:1px}
+        .timeline-period{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px}
+        .timeline-desc{font-size:11px;color:var(--text-secondary);margin-top:6px;line-height:1.7}
+        .timeline-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+        .timeline-tag{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);background:var(--bg-elevated);border:1px solid var(--border);padding:1px 6px;border-radius:3px}
+        .project-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;transition:border-color 0.2s ease;cursor:pointer}
+        .project-card:hover{border-color:rgba(239,108,53,0.3)}
+        .project-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+        .project-card-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+        .project-card-endpoint{font-family:var(--font-mono);font-size:9px;color:var(--accent);background:var(--accent-dim);padding:2px 7px;border-radius:3px}
+        .project-card-desc{font-size:11px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px}
+        .project-card-impact{font-size:11px;color:var(--green);background:var(--green-dim);padding:6px 10px;border-radius:4px;margin-bottom:10px}
+        .arch-diagram{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);line-height:1.8;position:relative;overflow:hidden}
+        .arch-diagram .svc{color:var(--accent)}
+        .arch-diagram .arrow{color:var(--text-muted)}
+        .arch-diagram .data{color:var(--blue)}
+        .arch-diagram .infra{color:var(--purple)}
+        .arch-node{display:inline-block;padding:2px 8px;border:1px solid var(--border);border-radius:3px;font-size:10px}
+        .arch-node.orange{border-color:rgba(239,108,53,0.4);color:var(--accent);background:var(--accent-dim)}
+        .arch-node.blue{border-color:rgba(96,165,250,0.4);color:var(--blue);background:var(--blue-dim)}
+        .arch-node.purple{border-color:rgba(167,139,250,0.4);color:var(--purple);background:var(--purple-dim)}
+        .arch-node.green{border-color:rgba(34,197,94,0.4);color:var(--green);background:var(--green-dim)}
+        .hire-card{background:linear-gradient(135deg,rgba(239,108,53,0.06),rgba(239,108,53,0.02));border:1px solid rgba(239,108,53,0.2);border-radius:var(--radius-lg);padding:20px;text-align:center}
+        .hire-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green);background:var(--green-dim);padding:4px 12px;border-radius:20px;margin-bottom:12px}
+        .hire-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+        .hire-title{font-size:20px;font-weight:600;color:var(--text-primary);margin-bottom:6px;letter-spacing:-0.4px}
+        .hire-sub{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
+        .hire-meta{display:flex;justify-content:center;gap:16px;margin-bottom:16px}
+        .hire-meta-item{text-align:center}
+        .hire-meta-label{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px}
+        .hire-meta-value{font-size:12px;font-weight:500;color:var(--text-primary);font-family:var(--font-mono)}
+        .cta-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s ease;border:none;font-family:var(--font-sans)}
+        .cta-primary{background:var(--accent);color:#fff}
+        .cta-primary:hover{background:#d9571f;transform:translateY(-1px)}
+        .cta-secondary{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+        .cta-secondary:hover{background:var(--bg-elevated);color:var(--text-primary)}
+
+        /* Contact form */
+        .contact-form{display:flex;flex-direction:column;gap:12px}
+        .form-field label{display:block;font-size:10px;color:var(--text-muted);letter-spacing:0.3px;margin-bottom:5px;text-transform:uppercase}
+        .form-field input,.form-field textarea{width:100%;background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:12px;color:var(--text-primary);font-family:var(--font-sans);outline:none;transition:border-color 0.2s ease;resize:none}
+        .form-field input:focus,.form-field textarea:focus{border-color:var(--accent)}
+        .form-field textarea{height:80px}
+
+        /* Recruiter view */
+        #recruiter-view{display:none}
+        .rv-hero{text-align:center;padding:32px 20px 20px;border-bottom:1px solid var(--border)}
+        .rv-name{font-size:28px;font-weight:600;color:var(--text-primary);letter-spacing:-0.6px}
+        .rv-role{font-size:14px;color:var(--accent);margin-top:4px}
+        .rv-years{font-size:12px;color:var(--text-secondary);margin-top:2px}
+        .rv-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:20px}
+        .rv-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;text-align:center}
+        .rv-card-num{font-size:24px;font-weight:600;color:var(--accent);font-family:var(--font-mono)}
+        .rv-card-label{font-size:10px;color:var(--text-muted);margin-top:2px;letter-spacing:0.3px}
+        .rv-section{padding:0 20px 20px}
+        .rv-section-title{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:0.7px;text-transform:uppercase;margin-bottom:10px}
+        .rv-skills-list{display:flex;flex-wrap:wrap;gap:6px}
+        .rv-skill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:4px;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-secondary)}
+        .rv-dl-btn{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s ease;font-family:var(--font-sans);display:flex;align-items:center;justify-content:center;gap:7px}
+        .rv-dl-btn:hover{background:#d9571f}
+
+        /* ── RIGHT PANEL ── */
+        #right{width:var(--panel-right);flex-shrink:0;background:var(--bg-panel);display:flex;flex-direction:column;overflow:hidden}
+        .res-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+        .res-title{font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:0.7px;text-transform:uppercase}
+        .res-meta{display:flex;align-items:center;gap:10px}
+        .res-status{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px}
+        .status-dot{width:5px;height:5px;border-radius:50%}
+        .status-dot.ok{background:var(--green)}
+        .status-code.ok{color:var(--green)}
+        .res-latency{font-family:var(--font-mono);font-size:9px;color:var(--text-muted)}
+        .res-size{font-family:var(--font-mono);font-size:9px;color:var(--text-muted)}
+        .res-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+        .res-tab{font-size:10px;font-weight:500;padding:7px 14px;cursor:pointer;color:var(--text-muted);border-bottom:2px solid transparent;transition:all 0.15s ease;letter-spacing:0.1px}
+        .res-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+        .res-body{flex:1;overflow-y:auto;padding:14px;font-family:var(--font-mono);font-size:11px;line-height:1.8}
+        .res-body::-webkit-scrollbar{width:3px}
+        .res-body::-webkit-scrollbar-thumb{background:var(--border)}
+        .res-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;color:var(--text-muted);font-size:11px}
+        .res-empty-icon{font-size:28px;opacity:0.3;margin-bottom:4px}
+        .json-key{color:var(--blue)}
+        .json-str{color:var(--green)}
+        .json-num{color:var(--yellow)}
+        .json-bool{color:var(--purple)}
+        .json-null{color:var(--text-muted)}
+        .json-brace{color:var(--text-secondary)}
+        .json-line{display:block;white-space:pre-wrap;opacity:0;transform:translateY(2px)}
+        .json-line.appear{opacity:1;transform:translateY(0);transition:all 0.2s ease}
+
+        /* ── LOADING STATE ── */
+        .res-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px}
+        .loading-bar{width:120px;height:2px;background:var(--border);border-radius:1px;overflow:hidden}
+        .loading-fill{height:100%;background:var(--accent);width:0;animation:loadingFill 0.6s ease forwards}
+        .loading-text{font-family:var(--font-mono);font-size:10px;color:var(--text-muted)}
+
+        /* ── COMMAND PALETTE ── */
+        #cmd-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:8000;display:none;align-items:flex-start;justify-content:center;padding-top:140px;backdrop-filter:blur(4px)}
+        #cmd-overlay.open{display:flex}
+        #cmd-palette{width:520px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+        .cmd-input-wrap{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+        .cmd-icon{font-size:14px;color:var(--text-muted)}
+        .cmd-input{flex:1;background:transparent;border:none;outline:none;font-size:14px;color:var(--text-primary);font-family:var(--font-sans)}
+        .cmd-input::placeholder{color:var(--text-muted)}
+        .cmd-list{padding:6px}
+        .cmd-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;cursor:pointer;transition:background 0.1s ease}
+        .cmd-item:hover,.cmd-item.selected{background:var(--bg-elevated)}
+        .cmd-item-icon{font-size:14px;color:var(--text-muted);width:20px;text-align:center}
+        .cmd-item-text{font-size:13px;color:var(--text-primary)}
+        .cmd-item-kbd{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);background:var(--bg-elevated);border:1px solid var(--border);padding:1px 6px;border-radius:3px}
+        .cmd-footer{padding:8px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+        .cmd-footer-hint{font-size:10px;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+
+        /* ── TOAST ── */
+        #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg-elevated);border:1px solid var(--border);border-radius:7px;padding:9px 16px;font-size:12px;color:var(--text-primary);z-index:8888;opacity:0;transition:all 0.3s ease;white-space:nowrap;display:flex;align-items:center;gap:7px}
+        #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        #toast .toast-dot{width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+        /* ── ANIMATIONS ── */
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+        @keyframes loadingFill{0%{width:0}40%{width:60%}100%{width:100%}}
+        @keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+        .spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:900px){
+          :root{--panel-left:200px;--panel-right:260px}
+        }
+        @media(max-width:700px){
+          #right{display:none}
+          :root{--panel-left:180px}
+        }
+        @media(max-width:520px){
+          #left{display:none}
+          #center{flex:1}
+        }
+
+        /* CERT */
+        .cert-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+        .cert-icon{width:36px;height:36px;border-radius:6px;background:var(--blue-dim);border:1px solid rgba(96,165,250,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+        .cert-body{}
+        .cert-name{font-size:12px;font-weight:500;color:var(--text-primary)}
+        .cert-issuer{font-size:10px;color:var(--text-muted);margin-top:1px}
+        .cert-year{font-family:var(--font-mono);font-size:9px;color:var(--accent);background:var(--accent-dim);padding:1px 6px;border-radius:3px;margin-top:4px;display:inline-block}
+
+        /* arch animated nodes */
+        .arch-flow{display:flex;flex-direction:column;gap:8px;font-family:var(--font-mono);font-size:10px}
+        .arch-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .arch-arr{color:var(--text-muted);font-size:14px}
+
+        .status-pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:9px;padding:2px 7px;border-radius:20px}
+        .status-pill.ok{background:var(--green-dim);color:var(--green)}
+        .status-pill.warn{background:rgba(251,191,36,0.1);color:var(--yellow)}
+    </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="loader-logo">
+        <div class="loader-logo-icon">TP</div>
+        <div class="loader-logo-text">taniya.paul/api/v5</div>
+    </div>
+    <div class="loader-lines">
+        <div class="loader-line" id="ll1">$ <span class="method">GET</span> /initialize — resolving profile...</div>
+        <div class="loader-line" id="ll2">▸ Loading collections...</div>
+        <div class="loader-line" id="ll3">▸ Fetching work history...</div>
+        <div class="loader-line" id="ll4">▸ Indexing architecture...</div>
+        <div class="loader-line" id="ll5">▸ Connecting to production...</div>
+        <div class="loader-line" id="ll6"><span class="method">GET</span> /taniya — <span class="status">200 OK</span> · 43ms</div>
+    </div>
+    <div class="loader-progress"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-status" id="loader-status">Initializing...</div>
+    <div class="loader-ok" id="loader-ok">✓ Profile loaded</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+        <div class="tb-logo">
+            <div class="tb-logo-icon">TP</div>
+            <div class="tb-logo-name">Taniya Paul</div>
+        </div>
+        <div class="tb-env">
+            <div class="env-badge">PROD</div>
+            <div class="env-version">v5.0</div>
+        </div>
+        <div class="tb-spacer"></div>
+        <div class="mode-toggle">
+            <button class="mode-btn active" id="dev-mode-btn" onclick="setMode('dev')">⌥ Developer</button>
+            <button class="mode-btn" id="rec-mode-btn" onclick="setMode('recruiter')">◎ Recruiter</button>
+        </div>
+        <div class="tb-kbd" onclick="openCmd()">
+            <span>Search commands</span>
+            <span class="kbd">⌘K</span>
+        </div>
+    </div>
+
+    <!-- COLUMNS -->
+    <div id="columns">
+
+        <!-- LEFT: Collections -->
+        <div id="left">
+            <div class="left-header">
+                <div class="left-header-title">Collections</div>
+            </div>
+            <div class="collections">
+
+                <div class="collection-group open">
+                    <div class="collection-label" onclick="toggleGroup(this)">
+                        <span class="collection-icon">📁</span>
+                        <span class="collection-title">Explore Taniya</span>
+                        <span class="collection-chevron">▶</span>
+                    </div>
+                    <div class="endpoints">
+                        <div class="endpoint active" onclick="selectEndpoint('who-am-i','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/who-am-i</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('about-me','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/about-me</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('experience','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/experience</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('skills','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/skills</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('projects','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/projects</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('architecture','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/architecture</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('certifications','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/certifications</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('hire-me','GET')">
+                            <span class="method-badge method-get">GET</span>
+                            <span class="endpoint-path">/hire-me</span>
+                        </div>
+                        <div class="endpoint" onclick="selectEndpoint('contact','POST')">
+                            <span class="method-badge method-post">POST</span>
+                            <span class="endpoint-path">/contact</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CENTER -->
+        <div id="center">
+
+            <!-- Request header -->
+            <div class="req-header">
+                <div class="req-method" id="req-method">GET</div>
+                <div class="req-url" id="req-url">https://api.taniyapaul.dev/v5/who-am-i</div>
+                <button class="req-send" onclick="sendRequest()">Send ▶</button>
+            </div>
+
+            <!-- Request tabs -->
+            <div class="req-tabs">
+                <div class="req-tab active" onclick="selectReqTab(this,'params')">Params</div>
+                <div class="req-tab" onclick="selectReqTab(this,'headers')">Headers</div>
+                <div class="req-tab" onclick="selectReqTab(this,'body-tab')">Body</div>
+            </div>
+
+            <!-- Request body -->
+            <div class="req-body">
+
+                <!-- PARAMS TAB -->
+                <div class="section-content active" id="tab-params">
+                    <table class="params-table">
+                        <thead><tr><th>Key</th><th>Value</th><th>Type</th></tr></thead>
+                        <tbody id="params-tbody">
+                        <tr><td>version</td><td>v5</td><td>string</td></tr>
+                        <tr><td>env</td><td>production</td><td>string</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- HEADERS TAB -->
+                <div class="section-content" id="tab-headers">
+                    <table class="params-table">
+                        <thead><tr><th>Key</th><th>Value</th></tr></thead>
+                        <tbody>
+                        <tr><td>Content-Type</td><td>application/json</td></tr>
+                        <tr><td>Accept</td><td>application/json</td></tr>
+                        <tr><td>X-Portfolio-Version</td><td>v5.0</td></tr>
+                        <tr><td>Authorization</td><td>Bearer public_token_2024</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- BODY TAB -->
+                <div class="section-content" id="tab-body-tab">
+                    <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);padding:8px 0">
+                        No request body for GET endpoints.
+                    </div>
+                </div>
+
+                <!-- SECTION CONTENT PANELS -->
+
+                <!-- WHO AM I -->
+                <div class="section-content" id="section-who-am-i">
+                    <div class="content-section">
+                        <div class="hire-card" style="margin-bottom:20px">
+                            <div class="hire-status">Available for opportunities</div>
+                            <div class="hire-title">Taniya Paul</div>
+                            <div class="hire-sub">Solution Architect → Senior Java Backend Engineer</div>
+                            <div class="hire-meta">
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Experience</div>
+                                    <div class="hire-meta-value">5 Years</div>
+                                </div>
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Domain</div>
+                                    <div class="hire-meta-value">Telecom</div>
+                                </div>
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Location</div>
+                                    <div class="hire-meta-value">India</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                                <button class="cta-btn cta-primary" onclick="selectEndpoint('hire-me','GET')">GET /hire-me</button>
+                                <button class="cta-btn cta-secondary" onclick="selectEndpoint('contact','POST')">POST /contact</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABOUT ME -->
+                <div class="section-content" id="section-about-me">
+                    <div class="content-section">
+                        <div class="content-section-title">Profile</div>
+                        <div class="info-grid">
+                            <div class="info-card"><div class="info-card-label">Current Role</div><div class="info-card-value accent">Solution Architect</div></div>
+                            <div class="info-card"><div class="info-card-label">Target Role</div><div class="info-card-value">Sr. Java Backend Eng.</div></div>
+                            <div class="info-card"><div class="info-card-label">Experience</div><div class="info-card-value green">5 Years</div></div>
+                            <div class="info-card"><div class="info-card-label">Domain</div><div class="info-card-value">Telecom</div></div>
+                            <div class="info-card"><div class="info-card-label">Location</div><div class="info-card-value">India</div></div>
+                            <div class="info-card"><div class="info-card-label">Remote</div><div class="info-card-value green">Available</div></div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Summary</div>
+                        <p style="font-size:12px;color:var(--text-secondary);line-height:1.8">Backend engineer with 5 years specializing in scalable microservices, event-driven architecture, and cloud-native systems in the telecom domain. I design systems that handle millions of events daily across Kafka, GCP, and Kubernetes — with a focus on observability, resilience, and clean API contracts.</p>
+                    </div>
+                </div>
+
+                <!-- EXPERIENCE -->
+                <div class="section-content" id="section-experience">
+                    <div class="content-section">
+                        <div class="content-section-title">Work History</div>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-body">
+                                    <div class="timeline-role">Solution Architect</div>
+                                    <div class="timeline-company">Telecom Enterprise (Current)</div>
+                                    <div class="timeline-period">2022 — Present · 2+ years</div>
+                                    <div class="timeline-desc">Designed and led implementation of event-driven microservices platform serving 50M+ subscriber records. Architected GCP-based data pipelines with BigQuery and PubSub for real-time analytics. Defined API contracts, service mesh strategies, and observability standards across 12 services.</div>
+                                    <div class="timeline-tags">
+                                        <span class="timeline-tag">Spring Boot</span>
+                                        <span class="timeline-tag">Kafka</span>
+                                        <span class="timeline-tag">GCP</span>
+                                        <span class="timeline-tag">Kubernetes</span>
+                                        <span class="timeline-tag">BigQuery</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-dot prev"></div>
+                                <div class="timeline-body">
+                                    <div class="timeline-role">Senior Java Backend Engineer</div>
+                                    <div class="timeline-company">Mid-size Telecom SaaS</div>
+                                    <div class="timeline-period">2020 — 2022 · 2 years</div>
+                                    <div class="timeline-desc">Built REST APIs and microservices for billing and provisioning systems. Migrated monolith to microservices, reducing deployment time by 70%. Implemented Kafka consumers for real-time event processing with guaranteed ordering.</div>
+                                    <div class="timeline-tags">
+                                        <span class="timeline-tag">Java</span>
+                                        <span class="timeline-tag">Spring Boot</span>
+                                        <span class="timeline-tag">Kafka</span>
+                                        <span class="timeline-tag">Docker</span>
+                                        <span class="timeline-tag">Hibernate</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-dot prev"></div>
+                                <div class="timeline-body">
+                                    <div class="timeline-role">Java Backend Developer</div>
+                                    <div class="timeline-company">Software Consulting Firm</div>
+                                    <div class="timeline-period">2019 — 2020 · 1 year</div>
+                                    <div class="timeline-desc">Developed RESTful microservices for enterprise clients. Built Hibernate-based data access layers and contributed to service discovery and API gateway configurations.</div>
+                                    <div class="timeline-tags">
+                                        <span class="timeline-tag">Java</span>
+                                        <span class="timeline-tag">REST APIs</span>
+                                        <span class="timeline-tag">Hibernate</span>
+                                        <span class="timeline-tag">Microservices</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKILLS -->
+                <div class="section-content" id="section-skills">
+                    <div class="content-section">
+                        <div class="content-section-title">Core Stack</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip core">Java</span>
+                            <span class="skill-chip core">Spring Boot</span>
+                            <span class="skill-chip core">Microservices</span>
+                            <span class="skill-chip core">Kafka</span>
+                            <span class="skill-chip core">Kubernetes</span>
+                            <span class="skill-chip core">Docker</span>
+                            <span class="skill-chip core">GCP</span>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Data & Infra</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip">Firestore</span>
+                            <span class="skill-chip">BigQuery</span>
+                            <span class="skill-chip">PubSub</span>
+                            <span class="skill-chip">Hibernate</span>
+                            <span class="skill-chip">PostgreSQL</span>
+                            <span class="skill-chip">Redis</span>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Architecture Patterns</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip">Event Driven</span>
+                            <span class="skill-chip">CQRS</span>
+                            <span class="skill-chip">Saga Pattern</span>
+                            <span class="skill-chip">API Gateway</span>
+                            <span class="skill-chip">Service Mesh</span>
+                            <span class="skill-chip">Circuit Breaker</span>
+                            <span class="skill-chip">Outbox Pattern</span>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Observability & DevOps</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip">Prometheus</span>
+                            <span class="skill-chip">Grafana</span>
+                            <span class="skill-chip">OpenTelemetry</span>
+                            <span class="skill-chip">CI/CD</span>
+                            <span class="skill-chip">Helm</span>
+                            <span class="skill-chip">Terraform</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROJECTS -->
+                <div class="section-content" id="section-projects">
+                    <div class="project-card" onclick="selectEndpoint('project-workalloc','GET')">
+                        <div class="project-card-header">
+                            <div class="project-card-name">Work Allocator Platform</div>
+                            <div class="project-card-endpoint">GET /projects/work-allocator</div>
+                        </div>
+                        <div class="project-card-desc">Intelligent work order distribution system for field engineers across 8 telecom zones. Built with event-driven microservices and ML-assisted routing to minimize SLA breaches.</div>
+                        <div class="project-card-impact">↑ 34% reduction in SLA breaches · 12K+ engineers onboarded</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip">Java</span><span class="skill-chip">Kafka</span><span class="skill-chip">Spring Boot</span><span class="skill-chip">GCP</span><span class="skill-chip">Kubernetes</span>
+                        </div>
+                    </div>
+                    <div class="project-card" onclick="selectEndpoint('project-billing','GET')">
+                        <div class="project-card-header">
+                            <div class="project-card-name">Real-Time Billing Engine</div>
+                            <div class="project-card-endpoint">GET /projects/billing-engine</div>
+                        </div>
+                        <div class="project-card-desc">High-throughput usage-based billing pipeline processing 2M+ CDRs (Call Detail Records) per hour. Kafka Streams aggregation with exactly-once semantics and Firestore for subscriber ledger.</div>
+                        <div class="project-card-impact">2M+ CDRs/hour · 99.99% uptime · Zero revenue leakage</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip">Kafka Streams</span><span class="skill-chip">Firestore</span><span class="skill-chip">BigQuery</span><span class="skill-chip">Spring Boot</span>
+                        </div>
+                    </div>
+                    <div class="project-card" onclick="selectEndpoint('project-provisioning','GET')">
+                        <div class="project-card-header">
+                            <div class="project-card-name">Subscriber Provisioning API</div>
+                            <div class="project-card-endpoint">GET /projects/provisioning-api</div>
+                        </div>
+                        <div class="project-card-desc">Orchestrated multi-service provisioning flow using Saga pattern across 7 downstream systems. Implemented distributed transactions, idempotency, and full audit trail via event sourcing.</div>
+                        <div class="project-card-impact">7 service orchestration · 500ms P99 latency · Saga rollback in 4ms</div>
+                        <div class="skills-grid">
+                            <span class="skill-chip">Saga Pattern</span><span class="skill-chip">Kafka</span><span class="skill-chip">Event Sourcing</span><span class="skill-chip">Docker</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ARCHITECTURE -->
+                <div class="section-content" id="section-architecture">
+                    <div class="content-section">
+                        <div class="content-section-title">Event-Driven Architecture</div>
+                        <div class="arch-diagram">
+                            <div class="arch-flow">
+                                <div class="arch-row">
+                                    <span class="arch-node orange">API Gateway</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node orange">Auth Service</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node orange">Rate Limiter</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ validated request</div>
+                                <div class="arch-row">
+                                    <span class="arch-node blue">Kafka Topic: events.raw</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node blue">Kafka Streams</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node blue">events.processed</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ fan-out consumers</div>
+                                <div class="arch-row" style="gap:8px;flex-wrap:wrap">
+                                    <span class="arch-node green">Billing Consumer</span>
+                                    <span class="arch-node green">Provisioning Consumer</span>
+                                    <span class="arch-node green">Analytics Consumer</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ persistence</div>
+                                <div class="arch-row" style="gap:8px;flex-wrap:wrap">
+                                    <span class="arch-node purple">Firestore</span>
+                                    <span class="arch-node purple">BigQuery</span>
+                                    <span class="arch-node purple">PubSub</span>
+                                    <span class="arch-node purple">GCS</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Microservices Topology</div>
+                        <div class="info-grid">
+                            <div class="info-card"><div class="info-card-label">Services Owned</div><div class="info-card-value">12 microservices</div></div>
+                            <div class="info-card"><div class="info-card-label">Kafka Topics</div><div class="info-card-value accent">23 topics</div></div>
+                            <div class="info-card"><div class="info-card-label">Avg Throughput</div><div class="info-card-value green">2M events/hr</div></div>
+                            <div class="info-card"><div class="info-card-label">P99 Latency</div><div class="info-card-value">≤ 500ms</div></div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Design Decisions</div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <div class="info-card"><div class="info-card-label">Consistency Model</div><div class="info-card-value" style="font-size:12px">Eventual consistency via Outbox Pattern — guaranteed delivery without 2PC</div></div>
+                            <div class="info-card"><div class="info-card-label">Fault Tolerance</div><div class="info-card-value" style="font-size:12px">Circuit breakers (Resilience4j) + retry with exponential backoff on all consumers</div></div>
+                            <div class="info-card"><div class="info-card-label">Schema Evolution</div><div class="info-card-value" style="font-size:12px">Avro schemas with Schema Registry — backwards-compatible contract changes</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CERTIFICATIONS -->
+                <div class="section-content" id="section-certifications">
+                    <div class="content-section">
+                        <div class="content-section-title">Certifications</div>
+                        <div class="cert-card">
+                            <div class="cert-icon">☁️</div>
+                            <div class="cert-body">
+                                <div class="cert-name">Google Cloud Professional Cloud Architect</div>
+                                <div class="cert-issuer">Google Cloud</div>
+                                <div class="cert-year">2023</div>
+                            </div>
+                        </div>
+                        <div class="cert-card">
+                            <div class="cert-icon">🔷</div>
+                            <div class="cert-body">
+                                <div class="cert-name">Spring Professional Certification</div>
+                                <div class="cert-issuer">VMware / Broadcom</div>
+                                <div class="cert-year">2022</div>
+                            </div>
+                        </div>
+                        <div class="cert-card">
+                            <div class="cert-icon">📨</div>
+                            <div class="cert-body">
+                                <div class="cert-name">Confluent Certified Developer for Apache Kafka</div>
+                                <div class="cert-issuer">Confluent</div>
+                                <div class="cert-year">2022</div>
+                            </div>
+                        </div>
+                        <div class="cert-card">
+                            <div class="cert-icon">⎈</div>
+                            <div class="cert-body">
+                                <div class="cert-name">Certified Kubernetes Application Developer (CKAD)</div>
+                                <div class="cert-issuer">Cloud Native Computing Foundation</div>
+                                <div class="cert-year">2023</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HIRE ME -->
+                <div class="section-content" id="section-hire-me">
+                    <div class="content-section">
+                        <div class="hire-card">
+                            <div class="hire-status">Currently available</div>
+                            <div class="hire-title">Let's build something great.</div>
+                            <div class="hire-sub">Open to Senior Java Backend Engineer roles at product companies building scalable systems.</div>
+                            <div class="hire-meta">
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Available</div>
+                                    <div class="hire-meta-value" style="color:var(--green)">true</div>
+                                </div>
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Remote</div>
+                                    <div class="hire-meta-value" style="color:var(--green)">true</div>
+                                </div>
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Location</div>
+                                    <div class="hire-meta-value">India</div>
+                                </div>
+                                <div class="hire-meta-item">
+                                    <div class="hire-meta-label">Notice</div>
+                                    <div class="hire-meta-value">30 days</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                                <button class="cta-btn cta-primary" onclick="downloadResume()">⬇ Download Resume</button>
+                                <button class="cta-btn cta-secondary" onclick="selectEndpoint('contact','POST')">POST /contact</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTACT -->
+                <div class="section-content" id="section-contact">
+                    <div class="content-section">
+                        <div class="content-section-title">Send Message</div>
+                        <div class="contact-form">
+                            <div class="form-field">
+                                <label>Name</label>
+                                <input type="text" placeholder="Your name" id="contact-name"/>
+                            </div>
+                            <div class="form-field">
+                                <label>Company</label>
+                                <input type="text" placeholder="Company or organization"/>
+                            </div>
+                            <div class="form-field">
+                                <label>Email</label>
+                                <input type="email" placeholder="your@email.com" id="contact-email"/>
+                            </div>
+                            <div class="form-field">
+                                <label>Message</label>
+                                <textarea placeholder="Tell me about the role or project..." id="contact-msg"></textarea>
+                            </div>
+                            <button class="req-send" style="width:100%;padding:9px;font-size:13px" onclick="sendContact()">Send Request →</button>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Direct Channels</div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <div class="info-card" style="display:flex;align-items:center;justify-content:space-between">
+                                <div>
+                                    <div class="info-card-label">Email</div>
+                                    <div class="info-card-value" style="font-family:var(--font-mono);font-size:12px">taniya.paul@email.com</div>
+                                </div>
+                                <span style="font-size:18px">📧</span>
+                            </div>
+                            <div class="info-card" style="display:flex;align-items:center;justify-content:space-between">
+                                <div>
+                                    <div class="info-card-label">LinkedIn</div>
+                                    <div class="info-card-value" style="font-family:var(--font-mono);font-size:12px">linkedin.com/in/taniyapaul</div>
+                                </div>
+                                <span style="font-size:18px">💼</span>
+                            </div>
+                            <div class="info-card" style="display:flex;align-items:center;justify-content:space-between">
+                                <div>
+                                    <div class="info-card-label">GitHub</div>
+                                    <div class="info-card-value" style="font-family:var(--font-mono);font-size:12px">github.com/taniyapaul</div>
+                                </div>
+                                <span style="font-size:18px">⌥</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project detail: Work Allocator -->
+                <div class="section-content" id="section-project-workalloc">
+                    <div class="content-section">
+                        <div class="project-card-header" style="margin-bottom:12px">
+                            <div class="project-card-name" style="font-size:16px">Work Allocator Platform</div>
+                            <div class="project-card-endpoint">GET /projects/work-allocator</div>
+                        </div>
+                        <div class="content-section-title">Problem</div>
+                        <p style="font-size:12px;color:var(--text-secondary);line-height:1.8">Field engineer scheduling was manual — dispatchers used spreadsheets to assign work orders, causing 40% SLA breach rate and $2M+ annual penalty costs across 8 telecom zones.</p>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Architecture</div>
+                        <div class="arch-diagram">
+                            <div class="arch-flow">
+                                <div class="arch-row">
+                                    <span class="arch-node orange">Work Order API</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node blue">Kafka: work.created</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ allocation engine</div>
+                                <div class="arch-row">
+                                    <span class="arch-node green">Engineer Matcher</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node green">Route Optimizer</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node blue">Kafka: work.assigned</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ downstream</div>
+                                <div class="arch-row">
+                                    <span class="arch-node purple">Firestore (state)</span>
+                                    <span class="arch-arr">·</span>
+                                    <span class="arch-node purple">BigQuery (analytics)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Business Impact</div>
+                        <div class="info-grid">
+                            <div class="info-card"><div class="info-card-label">SLA Improvement</div><div class="info-card-value green">↑ 34%</div></div>
+                            <div class="info-card"><div class="info-card-label">Engineers Onboarded</div><div class="info-card-value">12,000+</div></div>
+                            <div class="info-card"><div class="info-card-label">Cost Savings</div><div class="info-card-value green">$800K/yr</div></div>
+                            <div class="info-card"><div class="info-card-label">Avg Assignment Time</div><div class="info-card-value">↓ 8s → 0.3s</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project detail: Billing -->
+                <div class="section-content" id="section-project-billing">
+                    <div class="content-section">
+                        <div class="project-card-header" style="margin-bottom:12px">
+                            <div class="project-card-name" style="font-size:16px">Real-Time Billing Engine</div>
+                            <div class="project-card-endpoint">GET /projects/billing-engine</div>
+                        </div>
+                        <div class="content-section-title">Challenge</div>
+                        <p style="font-size:12px;color:var(--text-secondary);line-height:1.8">Legacy batch billing ran nightly — disputes took 24+ hours to resolve. Business needed real-time subscriber billing for 50M accounts with exactly-once processing guarantees.</p>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Solution Architecture</div>
+                        <div class="arch-diagram">
+                            <div class="arch-flow">
+                                <div class="arch-row">
+                                    <span class="arch-node blue">CDR Stream (2M/hr)</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node blue">Kafka Streams</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ exactly-once aggregation</div>
+                                <div class="arch-row">
+                                    <span class="arch-node orange">Rating Engine</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node orange">Invoice Builder</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ storage</div>
+                                <div class="arch-row">
+                                    <span class="arch-node purple">Firestore (ledger)</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node purple">BigQuery (reporting)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Key Metrics</div>
+                        <div class="info-grid">
+                            <div class="info-card"><div class="info-card-label">Throughput</div><div class="info-card-value green">2M CDR/hr</div></div>
+                            <div class="info-card"><div class="info-card-label">Uptime</div><div class="info-card-value green">99.99%</div></div>
+                            <div class="info-card"><div class="info-card-label">Revenue Leakage</div><div class="info-card-value">Zero</div></div>
+                            <div class="info-card"><div class="info-card-label">Dispute Resolution</div><div class="info-card-value">24hr → 2min</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project detail: Provisioning -->
+                <div class="section-content" id="section-project-provisioning">
+                    <div class="content-section">
+                        <div class="project-card-header" style="margin-bottom:12px">
+                            <div class="project-card-name" style="font-size:16px">Subscriber Provisioning API</div>
+                            <div class="project-card-endpoint">GET /projects/provisioning-api</div>
+                        </div>
+                        <div class="content-section-title">Problem</div>
+                        <p style="font-size:12px;color:var(--text-secondary);line-height:1.8">Subscriber activation required coordinating 7 downstream systems (SIM provisioning, billing setup, network config, CRM, IVRS, OTP, notification) with no rollback strategy on failures.</p>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Saga Orchestration</div>
+                        <div class="arch-diagram">
+                            <div class="arch-flow">
+                                <div class="arch-row">
+                                    <span class="arch-node orange">Orchestrator</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node green">SIM Svc</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node green">Billing Svc</span>
+                                </div>
+                                <div class="arch-row" style="padding-left:20px;color:var(--text-muted)">↓ on step failure: compensating transactions</div>
+                                <div class="arch-row">
+                                    <span class="arch-node blue">Kafka: provisioning.events</span>
+                                    <span class="arch-arr">→</span>
+                                    <span class="arch-node purple">Audit Log (Firestore)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <div class="content-section-title">Results</div>
+                        <div class="info-grid">
+                            <div class="info-card"><div class="info-card-label">Services Orchestrated</div><div class="info-card-value">7</div></div>
+                            <div class="info-card"><div class="info-card-label">P99 Latency</div><div class="info-card-value green">500ms</div></div>
+                            <div class="info-card"><div class="info-card-label">Rollback Time</div><div class="info-card-value">4ms</div></div>
+                            <div class="info-card"><div class="info-card-label">Success Rate</div><div class="info-card-value green">99.97%</div></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /req-body -->
+        </div><!-- /center -->
+
+        <!-- RIGHT: Response Panel -->
+        <div id="right">
+            <div class="res-header">
+                <div class="res-title">Response</div>
+                <div class="res-meta">
+                    <div class="res-status">
+                        <div class="status-dot ok" id="res-status-dot"></div>
+                        <span class="status-code ok" id="res-status-code">200 OK</span>
+                    </div>
+                    <div class="res-latency" id="res-latency">43ms</div>
+                    <div class="res-size" id="res-size">2.1 KB</div>
+                </div>
+            </div>
+            <div class="res-tabs">
+                <div class="res-tab active">JSON</div>
+                <div class="res-tab" onclick="">Pretty</div>
+                <div class="res-tab" onclick="">Raw</div>
+            </div>
+            <div class="res-body" id="res-body">
+                <div class="res-empty" id="res-empty" style="display:none">
+                    <div class="res-empty-icon">◉</div>
+                    <div>Click <strong>Send</strong> to fetch</div>
+                </div>
+                <div id="json-output"></div>
+            </div>
+        </div>
+
+        <!-- RECRUITER VIEW (overlay on center+right) -->
+        <div id="recruiter-view">
+            <div class="rv-hero">
+                <div class="rv-name">Taniya Paul</div>
+                <div class="rv-role">Solution Architect · Senior Java Backend Engineer</div>
+                <div class="rv-years">5 Years Experience · Telecom Domain · India</div>
+            </div>
+            <div class="rv-cards">
+                <div class="rv-card">
+                    <div class="rv-card-num">5</div>
+                    <div class="rv-card-label">Years Exp.</div>
+                </div>
+                <div class="rv-card">
+                    <div class="rv-card-num">12+</div>
+                    <div class="rv-card-label">Microservices</div>
+                </div>
+                <div class="rv-card">
+                    <div class="rv-card-num">3</div>
+                    <div class="rv-card-label">Major Projects</div>
+                </div>
+            </div>
+            <div class="rv-section">
+                <div class="rv-section-title">Core Skills</div>
+                <div class="rv-skills-list">
+                    <span class="rv-skill">Java</span>
+                    <span class="rv-skill">Spring Boot</span>
+                    <span class="rv-skill">Microservices</span>
+                    <span class="rv-skill">Kafka</span>
+                    <span class="rv-skill">Kubernetes</span>
+                    <span class="rv-skill">Docker</span>
+                    <span class="rv-skill">GCP</span>
+                    <span class="rv-skill">Firestore</span>
+                    <span class="rv-skill">BigQuery</span>
+                    <span class="rv-skill">Hibernate</span>
+                </div>
+            </div>
+            <div class="rv-section">
+                <div class="rv-section-title">Key Achievements</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <div class="info-card"><div class="info-card-label">Work Allocator Platform</div><div class="info-card-value" style="font-size:12px">34% SLA improvement · 12K engineers · $800K saved</div></div>
+                    <div class="info-card"><div class="info-card-label">Real-Time Billing Engine</div><div class="info-card-value" style="font-size:12px">2M CDRs/hr · 99.99% uptime · Zero revenue leakage</div></div>
+                    <div class="info-card"><div class="info-card-label">Subscriber Provisioning API</div><div class="info-card-value" style="font-size:12px">7-service saga · 500ms P99 · 99.97% success</div></div>
+                </div>
+            </div>
+            <div class="rv-section">
+                <div class="rv-section-title">Availability</div>
+                <div class="hire-card" style="margin-bottom:14px;text-align:left;padding:14px">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <div>
+                            <div style="font-size:12px;font-weight:500;color:var(--text-primary)">Open to Senior Java Backend roles</div>
+                            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">Remote · 30-day notice period</div>
+                        </div>
+                        <div class="hire-status" style="margin:0;font-size:10px">Available</div>
+                    </div>
+                </div>
+                <button class="rv-dl-btn" onclick="downloadResume()">⬇ Download Resume</button>
+                <button class="rv-dl-btn" style="background:transparent;border:1px solid var(--border);color:var(--text-secondary);margin-top:8px" onclick="setMode('dev');selectEndpoint('contact','POST')">✉ Get in Touch</button>
+            </div>
+        </div>
+
+    </div><!-- /columns -->
+</div><!-- /app -->
+
+<!-- COMMAND PALETTE -->
+<div id="cmd-overlay" onclick="closeCmd(event)">
+    <div id="cmd-palette">
+        <div class="cmd-input-wrap">
+            <span class="cmd-icon">⌘</span>
+            <input class="cmd-input" id="cmd-input" placeholder="Search commands..." oninput="filterCommands()" onkeydown="cmdKeydown(event)"/>
+        </div>
+        <div class="cmd-list" id="cmd-list"></div>
+        <div class="cmd-footer">
+            <div class="cmd-footer-hint"><span class="kbd">↑↓</span> navigate</div>
+            <div class="cmd-footer-hint"><span class="kbd">↵</span> select</div>
+            <div class="cmd-footer-hint"><span class="kbd">esc</span> close</div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><div class="toast-dot"></div><span id="toast-text"></span></div>
+
+<script>
+    // ─── STATE ───────────────────────────────────────────────
+    let currentEndpoint = 'who-am-i';
+    let currentMethod = 'GET';
+    let currentMode = 'dev';
+    let cmdSelected = 0;
+    let filteredCmds = [];
+
+    // ─── CURSOR ──────────────────────────────────────────────
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    });
+
+    (function animateCursor() {
+      rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    })();
+
+    document.querySelectorAll('[data-cursor]').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.className = 'cursor-' + el.dataset.cursor);
+      el.addEventListener('mouseleave', () => document.body.className = '');
+    });
+
+    document.querySelectorAll('.cta-btn, .req-send, .rv-dl-btn').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.className = 'cursor-expand');
+      el.addEventListener('mouseleave', () => document.body.className = '');
+    });
+
+    // ─── LOADER ──────────────────────────────────────────────
+    const loaderLines = ['ll1','ll2','ll3','ll4','ll5','ll6'];
+    const loaderStatuses = ['Initializing...','Parsing schema...','Fetching endpoints...','Mounting services...','Ready'];
+    const bar = document.getElementById('loader-bar');
+
+    (async function runLoader() {
+      const delays = [300, 500, 700, 900, 1100, 1400];
+      const barWidths = [15, 35, 55, 75, 90, 100];
+
+      for (let i = 0; i < loaderLines.length; i++) {
+        await sleep(delays[i]);
+        document.getElementById(loaderLines[i]).classList.add('visible');
+        bar.style.width = barWidths[i] + '%';
+        if (i < loaderStatuses.length - 1) document.getElementById('loader-status').textContent = loaderStatuses[i];
+      }
+      await sleep(200);
+      document.getElementById('loader-status').textContent = loaderStatuses[loaderStatuses.length - 1];
+      document.getElementById('loader-ok').classList.add('visible');
+      await sleep(600);
+      document.getElementById('loader').classList.add('fade-out');
+      document.getElementById('app').classList.add('visible');
+      await sleep(600);
+      document.getElementById('loader').style.display = 'none';
+      // Auto-trigger first response
+      setTimeout(() => renderResponse('who-am-i'), 400);
+    })();
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    // ─── ENDPOINT DATA ───────────────────────────────────────
+    const endpoints = {
+      'who-am-i': {
+        url: 'https://api.taniyapaul.dev/v5/who-am-i',
+        method: 'GET',
+        params: [['name','string',false],['format','json',false]],
+        latency: '43ms', size: '1.2 KB',
+        json: {
+          name: "Taniya Paul",
+          role: "Solution Architect",
+          target: "Senior Java Backend Engineer",
+          experience: "5 years",
+          domain: "Telecom",
+          location: "India",
+          remote: true,
+          available: true
+        }
+      },
+      'about-me': {
+        url: 'https://api.taniyapaul.dev/v5/about-me',
+        method: 'GET',
+        params: [['depth','full',false]],
+        latency: '38ms', size: '1.8 KB',
+        json: {
+          name: "Taniya Paul",
+          summary: "Backend engineer specializing in event-driven architecture and cloud-native systems",
+          current_role: "Solution Architect",
+          target_role: "Senior Java Backend Engineer",
+          experience_years: 5,
+          domain: "Telecom",
+          notice_period: "30 days",
+          remote_ready: true,
+          timezone: "IST (UTC+5:30)"
+        }
+      },
+      'experience': {
+        url: 'https://api.taniyapaul.dev/v5/experience',
+        method: 'GET',
+        params: [['limit','10',false],['sort','desc',false]],
+        latency: '51ms', size: '3.4 KB',
+        json: {
+          total_years: 5,
+          roles: [
+            { title: "Solution Architect", years: "2022–Present", domain: "Telecom" },
+            { title: "Senior Java Backend Engineer", years: "2020–2022", domain: "Telecom SaaS" },
+            { title: "Java Backend Developer", years: "2019–2020", domain: "Consulting" }
+          ],
+          highlights: ["Event-driven architecture","Microservices","Cloud migration","API design"]
+        }
+      },
+      'skills': {
+        url: 'https://api.taniyapaul.dev/v5/skills',
+        method: 'GET',
+        params: [['category','all',false]],
+        latency: '29ms', size: '2.1 KB',
+        json: {
+          core: ["Java","Spring Boot","Microservices","Kafka","Kubernetes","Docker","GCP"],
+          data: ["Firestore","BigQuery","PubSub","Hibernate","PostgreSQL","Redis"],
+          patterns: ["Event-Driven","CQRS","Saga","Outbox Pattern","Circuit Breaker"],
+          observability: ["Prometheus","Grafana","OpenTelemetry","Jaeger"]
+        }
+      },
+      'projects': {
+        url: 'https://api.taniyapaul.dev/v5/projects',
+        method: 'GET',
+        params: [['status','production',false],['limit','3',false]],
+        latency: '62ms', size: '4.2 KB',
+        json: {
+          count: 3,
+          projects: [
+            { id: "work-allocator", name: "Work Allocator Platform", impact: "34% SLA improvement, 12K engineers" },
+            { id: "billing-engine", name: "Real-Time Billing Engine", impact: "2M CDRs/hr, 99.99% uptime" },
+            { id: "provisioning-api", name: "Subscriber Provisioning API", impact: "7-service saga, 500ms P99" }
+          ]
+        }
+      },
+      'architecture': {
+        url: 'https://api.taniyapaul.dev/v5/architecture',
+        method: 'GET',
+        params: [['detail','high',false]],
+        latency: '87ms', size: '5.6 KB',
+        json: {
+          pattern: "Event-Driven Microservices",
+          services: 12,
+          kafka_topics: 23,
+          throughput: "2M events/hour",
+          p99_latency: "500ms",
+          consistency: "Eventual (Outbox Pattern)",
+          infra: ["GCP","Kubernetes","Helm","Terraform"],
+          design_decisions: {
+            fault_tolerance: "Resilience4j + retry with backoff",
+            schema_evolution: "Avro + Schema Registry",
+            observability: "OpenTelemetry + Grafana"
+          }
+        }
+      },
+      'certifications': {
+        url: 'https://api.taniyapaul.dev/v5/certifications',
+        method: 'GET',
+        params: [],
+        latency: '22ms', size: '1.1 KB',
+        json: {
+          count: 4,
+          certifications: [
+            { name: "GCP Professional Cloud Architect", issuer: "Google", year: 2023 },
+            { name: "Spring Professional Certification", issuer: "VMware", year: 2022 },
+            { name: "Confluent Certified Developer for Kafka", issuer: "Confluent", year: 2022 },
+            { name: "CKAD", issuer: "CNCF", year: 2023 }
+          ]
+        }
+      },
+      'hire-me': {
+        url: 'https://api.taniyapaul.dev/v5/hire-me',
+        method: 'GET',
+        params: [],
+        latency: '18ms', size: '0.8 KB',
+        json: {
+          available: true,
+          role: "Senior Java Backend Engineer",
+          location: "India",
+          remote: true,
+          notice_period: "30 days",
+          domains_preferred: ["Fintech","SaaS","Infra","Telecom"],
+          contact: "taniya.paul@email.com",
+          message: "Let's build something great together!"
+        }
+      },
+      'contact': {
+        url: 'https://api.taniyapaul.dev/v5/contact',
+        method: 'POST',
+        params: [['name','string',true],['email','string',true],['message','string',true]],
+        latency: '124ms', size: '0.4 KB',
+        json: {
+          status: "queued",
+          message: "Your message has been received. Taniya will respond within 24 hours.",
+          timestamp: new Date().toISOString(),
+          ticket_id: "MSG-" + Math.floor(Math.random()*9000+1000)
+        }
+      },
+      'project-workalloc': {
+        url: 'https://api.taniyapaul.dev/v5/projects/work-allocator',
+        method: 'GET',
+        params: [['detail','full',false]],
+        latency: '74ms', size: '3.8 KB',
+        json: {
+          name: "Work Allocator Platform",
+          problem: "Manual work order assignment across 8 zones, 40% SLA breach rate",
+          pattern: "Event-Driven + CQRS",
+          stack: ["Java","Spring Boot","Kafka","Firestore","BigQuery","Kubernetes","GCP"],
+          impact: { sla_improvement: "34%", engineers: 12000, cost_saved: "$800K/yr", latency_reduction: "8s → 0.3s" }
+        }
+      },
+      'project-billing': {
+        url: 'https://api.taniyapaul.dev/v5/projects/billing-engine',
+        method: 'GET',
+        params: [['detail','full',false]],
+        latency: '68ms', size: '3.2 KB',
+        json: {
+          name: "Real-Time Billing Engine",
+          pattern: "Kafka Streams + Exactly-Once Semantics",
+          throughput: "2M CDRs/hour",
+          uptime: "99.99%",
+          stack: ["Java","Kafka Streams","Firestore","BigQuery","Spring Boot"],
+          impact: { dispute_resolution: "24hr → 2min", revenue_leakage: "zero" }
+        }
+      },
+      'project-provisioning': {
+        url: 'https://api.taniyapaul.dev/v5/projects/provisioning-api',
+        method: 'GET',
+        params: [['detail','full',false]],
+        latency: '59ms', size: '2.9 KB',
+        json: {
+          name: "Subscriber Provisioning API",
+          pattern: "Saga Orchestration",
+          services_orchestrated: 7,
+          p99_latency: "500ms",
+          rollback_time: "4ms",
+          success_rate: "99.97%",
+          stack: ["Java","Spring Boot","Kafka","Docker","Firestore","Event Sourcing"]
+        }
+      }
+    };
+
+    // ─── SELECT ENDPOINT ────────────────────────────────────
+    function selectEndpoint(id, method) {
+      currentEndpoint = id;
+      currentMethod = method;
+
+      // Update left panel active state
+      document.querySelectorAll('.endpoint').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.endpoint').forEach(el => {
+        if (el.getAttribute('onclick') && el.getAttribute('onclick').includes("'" + id + "'")) {
+          el.classList.add('active');
+        }
+      });
+
+      const ep = endpoints[id];
+      if (!ep) return;
+
+      // Update center
+      const methodEl = document.getElementById('req-method');
+      methodEl.textContent = ep.method;
+      methodEl.className = 'req-method' + (ep.method === 'POST' ? ' post' : '');
+      document.getElementById('req-url').textContent = ep.url;
+
+      // Update params table
+      updateParamsTable(id);
+
+      // Show correct section content
+      showSection(id);
+
+      // Clear and animate response
+      clearResponse();
+
+      // Auto-send
+      setTimeout(() => renderResponse(id), Math.random() * 300 + 300);
+    }
+
+    function showSection(id) {
+      // Hide all section content areas in req-body
+      document.querySelectorAll('.section-content').forEach(el => {
+        if (el.closest('.req-body')) el.classList.remove('active');
+      });
+
+      // Reset tabs to params
+      document.querySelectorAll('.req-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+      document.querySelectorAll('#tab-params,#tab-headers,#tab-body-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-params').classList.add('active');
+
+      // Show section
+      const sec = document.getElementById('section-' + id);
+      if (sec) sec.classList.add('active');
+    }
+
+    function updateParamsTable(id) {
+      const ep = endpoints[id];
+      if (!ep) return;
+      const tbody = document.getElementById('params-tbody');
+      tbody.innerHTML = ep.params.map(([k,v,req]) =>
+        `<tr><td>${k} ${req ? '<span class="param-required">required</span>' : ''}</td><td>${v}</td><td>string</td></tr>`
+      ).join('') || '<tr><td colspan="3" style="color:var(--text-muted)">No parameters</td></tr>';
+    }
+
+    // ─── SEND REQUEST ────────────────────────────────────────
+    function sendRequest() {
+      clearResponse();
+      showLoadingState();
+      const delay = Math.random() * 400 + 300;
+      setTimeout(() => renderResponse(currentEndpoint), delay);
+    }
+
+    function clearResponse() {
+      document.getElementById('json-output').innerHTML = '';
+      document.getElementById('res-status-code').textContent = '...';
+      document.getElementById('res-latency').textContent = '';
+      document.getElementById('res-size').textContent = '';
+    }
+
+    function showLoadingState() {
+      document.getElementById('json-output').innerHTML = `
+        <div class="res-loading">
+          <div class="spinner"></div>
+          <div class="loading-bar"><div class="loading-fill"></div></div>
+          <div class="loading-text">Fetching response...</div>
+        </div>`;
+    }
+
+    function renderResponse(id) {
+      const ep = endpoints[id];
+      if (!ep) return;
+
+      document.getElementById('res-status-code').textContent = '200 OK';
+      document.getElementById('res-latency').textContent = ep.latency;
+      document.getElementById('res-size').textContent = ep.size;
+
+      const lines = jsonToLines(ep.json);
+      const container = document.getElementById('json-output');
+      container.innerHTML = '';
+
+      lines.forEach((line, i) => {
+        const el = document.createElement('span');
+        el.className = 'json-line';
+        el.innerHTML = line;
+        container.appendChild(el);
+        setTimeout(() => el.classList.add('appear'), i * 30);
+      });
+    }
+
+    function jsonToLines(obj, indent = 0) {
+      const lines = [];
+      const pad = '  '.repeat(indent);
+      const padInner = '  '.repeat(indent + 1);
+
+      if (Array.isArray(obj)) {
+        lines.push(pad + '<span class="json-brace">[</span>');
+        obj.forEach((item, i) => {
+          if (typeof item === 'object' && item !== null) {
+            const inner = jsonToLines(item, indent + 1);
+            lines.push(...inner);
+          } else {
+            lines.push(padInner + colorValue(item) + (i < obj.length - 1 ? ',' : ''));
+          }
+        });
+        lines.push(pad + '<span class="json-brace">]</span>');
+      } else {
+        lines.push(pad + '<span class="json-brace">{</span>');
+        const keys = Object.keys(obj);
+        keys.forEach((k, i) => {
+          const v = obj[k];
+          const comma = i < keys.length - 1 ? ',' : '';
+          if (typeof v === 'object' && v !== null) {
+            lines.push(padInner + '<span class="json-key">"' + k + '"</span>: ');
+            const inner = jsonToLines(v, indent + 1);
+            // Merge last line of key with opening brace
+            if (inner.length > 0) {
+              const last = lines.pop();
+              lines.push(last.trimEnd() + inner[0].trim());
+              lines.push(...inner.slice(1, -1));
+              lines.push(padInner + inner[inner.length-1].trim() + comma);
+            }
+          } else {
+            lines.push(padInner + '<span class="json-key">"' + k + '"</span>: ' + colorValue(v) + comma);
+          }
+        });
+        lines.push(pad + '<span class="json-brace">}</span>');
+      }
+      return lines;
+    }
+
+    function colorValue(v) {
+      if (v === null) return '<span class="json-null">null</span>';
+      if (typeof v === 'boolean') return '<span class="json-bool">' + v + '</span>';
+      if (typeof v === 'number') return '<span class="json-num">' + v + '</span>';
+      return '<span class="json-str">"' + String(v).replace(/</g,'&lt;').replace(/>/g,'&gt;') + '"</span>';
+    }
+
+    // ─── REQ TABS ────────────────────────────────────────────
+    function selectReqTab(el, tabId) {
+      document.querySelectorAll('.req-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('#tab-params,#tab-headers,#tab-body-tab').forEach(t => t.classList.remove('active'));
+      const tab = document.getElementById('tab-' + tabId);
+      if (tab) tab.classList.add('active');
+    }
+
+    // ─── MODE TOGGLE ─────────────────────────────────────────
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('dev-mode-btn').classList.toggle('active', mode === 'dev');
+      document.getElementById('rec-mode-btn').classList.toggle('active', mode === 'recruiter');
+
+      const rv = document.getElementById('recruiter-view');
+      const center = document.getElementById('center');
+      const right = document.getElementById('right');
+
+      if (mode === 'recruiter') {
+        rv.style.display = 'flex';
+        rv.style.flexDirection = 'column';
+        rv.style.flex = '1';
+        rv.style.overflowY = 'auto';
+        center.style.display = 'none';
+        right.style.display = 'none';
+      } else {
+        rv.style.display = 'none';
+        center.style.display = 'flex';
+        right.style.display = 'flex';
+      }
+    }
+
+    // ─── COLLECTION TOGGLE ───────────────────────────────────
+    function toggleGroup(el) {
+      el.closest('.collection-group').classList.toggle('open');
+      const endpoints = el.closest('.collection-group').querySelector('.endpoints');
+      if (endpoints) {
+        endpoints.style.display = endpoints.style.display === 'none' ? 'block' : 'none';
+      }
+    }
+
+    // ─── COMMAND PALETTE ─────────────────────────────────────
+    const commands = [
+      { label: 'Who is Taniya?', icon: '👤', action: () => selectEndpoint('who-am-i','GET') },
+      { label: 'View Experience', icon: '💼', action: () => selectEndpoint('experience','GET') },
+      { label: 'Browse Projects', icon: '🗂', action: () => selectEndpoint('projects','GET') },
+      { label: 'View Architecture', icon: '⚙️', action: () => selectEndpoint('architecture','GET') },
+      { label: 'Check Skills', icon: '✦', action: () => selectEndpoint('skills','GET') },
+      { label: 'Certifications', icon: '🏅', action: () => selectEndpoint('certifications','GET') },
+      { label: 'Download Resume', icon: '⬇', action: downloadResume },
+      { label: 'Contact Taniya', icon: '✉', action: () => { selectEndpoint('contact','POST'); closeCmd(); } },
+      { label: 'Hire Taniya →', icon: '🚀', action: () => selectEndpoint('hire-me','GET') },
+      { label: 'GET /hire-me (easter egg)', icon: '✓', action: () => selectEndpoint('hire-me','GET') },
+      { label: 'Switch to Recruiter View', icon: '◎', action: () => setMode('recruiter') },
+      { label: 'Switch to Developer View', icon: '⌥', action: () => setMode('dev') },
+    ];
+
+    function openCmd() {
+      document.getElementById('cmd-overlay').classList.add('open');
+      document.getElementById('cmd-input').value = '';
+      document.getElementById('cmd-input').focus();
+      cmdSelected = 0;
+      filteredCmds = [...commands];
+      renderCmdList();
+    }
+
+    function closeCmd(e) {
+      if (!e || e.target === document.getElementById('cmd-overlay')) {
+        document.getElementById('cmd-overlay').classList.remove('open');
+      }
+    }
+
+    function filterCommands() {
+      const q = document.getElementById('cmd-input').value.toLowerCase();
+      filteredCmds = commands.filter(c => c.label.toLowerCase().includes(q));
+      cmdSelected = 0;
+      renderCmdList();
+    }
+
+    function renderCmdList() {
+      document.getElementById('cmd-list').innerHTML = filteredCmds.map((c, i) =>
+        `<div class="cmd-item ${i === cmdSelected ? 'selected' : ''}" onclick="runCmd(${i})">
+          <span class="cmd-item-icon">${c.icon}</span>
+          <span class="cmd-item-text">${c.label}</span>
+        </div>`
+      ).join('');
+    }
+
+    function runCmd(i) {
+      filteredCmds[i].action();
+      document.getElementById('cmd-overlay').classList.remove('open');
+    }
+
+    function cmdKeydown(e) {
+      if (e.key === 'ArrowDown') { cmdSelected = Math.min(cmdSelected+1, filteredCmds.length-1); renderCmdList(); }
+      if (e.key === 'ArrowUp') { cmdSelected = Math.max(cmdSelected-1, 0); renderCmdList(); }
+      if (e.key === 'Enter' && filteredCmds[cmdSelected]) runCmd(cmdSelected);
+      if (e.key === 'Escape') document.getElementById('cmd-overlay').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') document.getElementById('cmd-overlay').classList.remove('open');
+    });
+
+    // ─── TOAST ───────────────────────────────────────────────
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // ─── DOWNLOAD RESUME ─────────────────────────────────────
+    function downloadResume() {
+      showToast('Resume download starting...');
+      document.body.className = 'cursor-download';
+      setTimeout(() => document.body.className = '', 1500);
+    }
+
+    // ─── CONTACT SEND ────────────────────────────────────────
+    function sendContact() {
+      const name = document.getElementById('contact-name').value;
+      const email = document.getElementById('contact-email').value;
+      const msg = document.getElementById('contact-msg').value;
+
+      if (!name || !email || !msg) { showToast('Please fill all fields'); return; }
+
+      clearResponse();
+      showLoadingState();
+
+      setTimeout(() => {
+        endpoints.contact.json.ticket_id = 'MSG-' + Math.floor(Math.random()*9000+1000);
+        renderResponse('contact');
+        showToast('Message sent successfully! ✓');
+      }, 800);
+    }
+
+    // ─── INIT ────────────────────────────────────────────────
+    // Initial collection group open
+    document.querySelectorAll('.endpoints').forEach(el => el.style.display = 'block');
+</script>
+</body>
+</html>
