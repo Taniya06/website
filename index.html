@@ -118,10 +118,21 @@
         /* ── CENTER PANEL ── */
         #center{flex:1;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--border);overflow:hidden}
         .req-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
-        .req-method{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--green);background:var(--green-dim);padding:4px 10px;border-radius:4px}
+        .req-method{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--green);background:var(--green-dim);padding:4px 10px;border-radius:4px;flex-shrink:0}
         .req-method.post{color:var(--yellow);background:rgba(251,191,36,0.1)}
-        .req-url{font-family:var(--font-mono);font-size:13px;color:var(--text-primary);flex:1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:6px 12px;letter-spacing:-0.2px}
-        .req-send{background:var(--accent);color:#fff;border:none;padding:6px 16px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s ease;font-family:var(--font-sans);white-space:nowrap}
+        .req-url-wrap{position:relative;flex:1}
+        .req-url{font-family:var(--font-mono);font-size:13px;color:var(--text-primary);width:100%;background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:6px 12px;letter-spacing:-0.2px;outline:none;transition:border-color 0.15s ease}
+        .req-url:focus{border-color:var(--accent)}
+        .req-url.invalid{border-color:var(--red)}
+        .req-suggest{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,0.45);display:none}
+        .req-suggest.open{display:block}
+        .req-suggest-item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;transition:background 0.1s ease}
+        .req-suggest-item:hover,.req-suggest-item.sel{background:var(--bg-elevated)}
+        .req-suggest-method{font-family:var(--font-mono);font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;min-width:30px;text-align:center}
+        .req-suggest-path{font-family:var(--font-mono);font-size:11.5px;color:var(--text-primary)}
+        .req-suggest-path .match{color:var(--accent)}
+        .req-suggest-empty{padding:9px 12px;font-size:11px;color:var(--text-muted)}
+        .req-send{background:var(--accent);color:#fff;border:none;padding:6px 16px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s ease;font-family:var(--font-sans);white-space:nowrap;flex-shrink:0}
         .req-send:hover{background:#d9571f;transform:translateY(-1px)}
         .req-send:active{transform:translateY(0)}
         .req-tabs{display:flex;align-items:center;gap:0;padding:0 20px;border-bottom:1px solid var(--border);flex-shrink:0}
@@ -230,7 +241,9 @@
         .res-status{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px}
         .status-dot{width:5px;height:5px;border-radius:50%}
         .status-dot.ok{background:var(--green)}
+        .status-dot.err{background:var(--red)}
         .status-code.ok{color:var(--green)}
+        .status-code.err{color:var(--red)}
         .res-latency{font-family:var(--font-mono);font-size:9px;color:var(--text-muted)}
         .res-size{font-family:var(--font-mono);font-size:9px;color:var(--text-muted)}
         .res-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
@@ -241,6 +254,11 @@
         .res-body::-webkit-scrollbar-thumb{background:var(--border)}
         .res-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;color:var(--text-muted);font-size:11px}
         .res-empty-icon{font-size:28px;opacity:0.3;margin-bottom:4px}
+        .res-404{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;text-align:center;padding:0 20px}
+        .res-404-code{font-family:var(--font-mono);font-size:34px;font-weight:600;color:var(--red);letter-spacing:-1px}
+        .res-404-title{font-size:12px;color:var(--text-primary);font-weight:500}
+        .res-404-desc{font-size:11px;color:var(--text-muted);max-width:240px;line-height:1.6}
+        .res-404-path{font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);background:var(--bg-elevated);border:1px solid var(--border);border-radius:4px;padding:3px 8px;margin-top:2px}
         .json-key{color:var(--blue)}
         .json-str{color:var(--green)}
         .json-num{color:var(--yellow)}
@@ -356,8 +374,8 @@
         </div>
         <div class="tb-spacer"></div>
         <div class="mode-toggle">
-            <button class="mode-btn active" id="dev-mode-btn" onclick="setMode('dev')">⌥ Developer</button>
-            <button class="mode-btn" id="rec-mode-btn" onclick="setMode('recruiter')">◎ Recruiter</button>
+            <button class="mode-btn" id="dev-mode-btn" onclick="setMode('dev')">⌥ Developer</button>
+            <button class="mode-btn active" id="rec-mode-btn" onclick="setMode('recruiter')">◎ Recruiter</button>
         </div>
         <div class="tb-kbd" onclick="openCmd()">
             <span>Search commands</span>
@@ -430,7 +448,10 @@
             <!-- Request header -->
             <div class="req-header">
                 <div class="req-method" id="req-method">GET</div>
-                <div class="req-url" id="req-url">https://api.taniyapaul.dev/v5/who-am-i</div>
+                <div class="req-url-wrap">
+                    <input class="req-url" id="req-url" value="https://api.taniyapaul.dev/v5/who-am-i" autocomplete="off" spellcheck="false" oninput="onUrlInput()" onkeydown="onUrlKeydown(event)" onfocus="onUrlFocus()" onblur="onUrlBlur()"/>
+                    <div class="req-suggest" id="req-suggest"></div>
+                </div>
                 <button class="req-send" onclick="sendRequest()">Send ▶</button>
             </div>
 
@@ -990,11 +1011,11 @@
                 <div class="res-title">Response</div>
                 <div class="res-meta">
                     <div class="res-status">
-                        <div class="status-dot ok" id="res-status-dot"></div>
-                        <span class="status-code ok" id="res-status-code">200 OK</span>
+                        <div class="status-dot ok" id="res-status-dot" style="display:none"></div>
+                        <span class="status-code" id="res-status-code"></span>
                     </div>
-                    <div class="res-latency" id="res-latency">43ms</div>
-                    <div class="res-size" id="res-size">2.1 KB</div>
+                    <div class="res-latency" id="res-latency"></div>
+                    <div class="res-size" id="res-size"></div>
                 </div>
             </div>
             <div class="res-tabs">
@@ -1003,9 +1024,9 @@
                 <div class="res-tab" onclick="">Raw</div>
             </div>
             <div class="res-body" id="res-body">
-                <div class="res-empty" id="res-empty" style="display:none">
+                <div class="res-empty" id="res-empty">
                     <div class="res-empty-icon">◉</div>
-                    <div>Click <strong>Send</strong> to fetch</div>
+                    <div>Click <strong>Send</strong> to fetch the response</div>
                 </div>
                 <div id="json-output"></div>
             </div>
@@ -1097,9 +1118,13 @@
     // ─── STATE ───────────────────────────────────────────────
     let currentEndpoint = 'who-am-i';
     let currentMethod = 'GET';
-    let currentMode = 'dev';
+    let currentMode = 'recruiter';
     let cmdSelected = 0;
     let filteredCmds = [];
+    let urlSuggestSelected = 0;
+    let filteredUrlSuggestions = [];
+    let pendingIs404 = false;
+    let pending404Path = '';
 
     // ─── CURSOR ──────────────────────────────────────────────
     const dot = document.getElementById('cursor-dot');
@@ -1150,8 +1175,8 @@
       document.getElementById('app').classList.add('visible');
       await sleep(600);
       document.getElementById('loader').style.display = 'none';
-      // Auto-trigger first response
-      setTimeout(() => renderResponse('who-am-i'), 400);
+      // Boot into Recruiter View by default — no auto-fetch.
+      setMode('recruiter');
     })();
 
     function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -1343,6 +1368,7 @@
     function selectEndpoint(id, method) {
       currentEndpoint = id;
       currentMethod = method;
+      pendingIs404 = false;
 
       // Update left panel active state
       document.querySelectorAll('.endpoint').forEach(el => el.classList.remove('active'));
@@ -1359,19 +1385,19 @@
       const methodEl = document.getElementById('req-method');
       methodEl.textContent = ep.method;
       methodEl.className = 'req-method' + (ep.method === 'POST' ? ' post' : '');
-      document.getElementById('req-url').textContent = ep.url;
+      const urlInput = document.getElementById('req-url');
+      urlInput.value = ep.url;
+      urlInput.classList.remove('invalid');
 
       // Update params table
       updateParamsTable(id);
 
-      // Show correct section content
+      // Show correct section content (the request body / docs — not the response)
       showSection(id);
 
-      // Clear and animate response
-      clearResponse();
-
-      // Auto-send
-      setTimeout(() => renderResponse(id), Math.random() * 300 + 300);
+      // Reset response panel to the "not sent yet" empty state.
+      // The response is only ever rendered when the user presses Send.
+      resetResponsePanel();
     }
 
     function showSection(id) {
@@ -1399,12 +1425,66 @@
       ).join('') || '<tr><td colspan="3" style="color:var(--text-muted)">No parameters</td></tr>';
     }
 
+    // ─── URL BAR: parse path, resolve to known endpoint or 404 ──
+    function resolveUrlToEndpoint(rawUrl) {
+      // Accept full URLs, bare paths, with or without leading slash / version prefix.
+      let path = (rawUrl || '').trim();
+      path = path.replace(/^https?:\/\/[^/]+/i, '');
+      path = path.replace(/^\/?v\d+\/?/i, '');
+      path = path.replace(/^\//, '').replace(/\/$/, '');
+      path = path.split('?')[0];
+      for (const id in endpoints) {
+        const epPath = endpoints[id].url.replace(/^https?:\/\/[^/]+\//i, '').replace(/^v\d+\//i, '');
+        if (epPath === path) return id;
+      }
+      return null;
+    }
+
     // ─── SEND REQUEST ────────────────────────────────────────
     function sendRequest() {
-      clearResponse();
+      const urlInput = document.getElementById('req-url');
+      const typedUrl = urlInput.value;
+      const resolvedId = resolveUrlToEndpoint(typedUrl);
+
+      closeUrlSuggestions();
+      resetResponsePanel(true);
       showLoadingState();
+
+      if (!resolvedId) {
+        urlInput.classList.add('invalid');
+        const delay = Math.random() * 350 + 250;
+        setTimeout(() => render404(typedUrl), delay);
+        return;
+      }
+
+      urlInput.classList.remove('invalid');
+      currentEndpoint = resolvedId;
+      const ep = endpoints[resolvedId];
+      currentMethod = ep.method;
+
+      // Keep the rest of the UI (left nav, method badge, params, doc section) in sync
+      // with whatever endpoint the typed URL resolved to.
+      document.querySelectorAll('.endpoint').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('onclick') && el.getAttribute('onclick').includes("'" + resolvedId + "'"));
+      });
+      const methodEl = document.getElementById('req-method');
+      methodEl.textContent = ep.method;
+      methodEl.className = 'req-method' + (ep.method === 'POST' ? ' post' : '');
+      updateParamsTable(resolvedId);
+      showSection(resolvedId);
+
       const delay = Math.random() * 400 + 300;
-      setTimeout(() => renderResponse(currentEndpoint), delay);
+      setTimeout(() => renderResponse(resolvedId), delay);
+    }
+
+    function resetResponsePanel(keepHidden) {
+      document.getElementById('json-output').innerHTML = '';
+      document.getElementById('res-status-dot').style.display = 'none';
+      document.getElementById('res-status-code').textContent = '';
+      document.getElementById('res-latency').textContent = '';
+      document.getElementById('res-size').textContent = '';
+      const empty = document.getElementById('res-empty');
+      empty.style.display = keepHidden ? 'none' : 'flex';
     }
 
     function clearResponse() {
@@ -1412,6 +1492,7 @@
       document.getElementById('res-status-code').textContent = '...';
       document.getElementById('res-latency').textContent = '';
       document.getElementById('res-size').textContent = '';
+      document.getElementById('res-empty').style.display = 'none';
     }
 
     function showLoadingState() {
@@ -1427,7 +1508,12 @@
       const ep = endpoints[id];
       if (!ep) return;
 
-      document.getElementById('res-status-code').textContent = '200 OK';
+      const dotEl = document.getElementById('res-status-dot');
+      dotEl.style.display = 'inline-block';
+      dotEl.className = 'status-dot ok';
+      const codeEl = document.getElementById('res-status-code');
+      codeEl.textContent = '200 OK';
+      codeEl.className = 'status-code ok';
       document.getElementById('res-latency').textContent = ep.latency;
       document.getElementById('res-size').textContent = ep.size;
 
@@ -1442,6 +1528,54 @@
         container.appendChild(el);
         setTimeout(() => el.classList.add('appear'), i * 30);
       });
+    }
+
+    function render404(typedUrl) {
+      const dotEl = document.getElementById('res-status-dot');
+      dotEl.style.display = 'inline-block';
+      dotEl.className = 'status-dot err';
+      const codeEl = document.getElementById('res-status-code');
+      codeEl.textContent = '404 Not Found';
+      codeEl.className = 'status-code err';
+      document.getElementById('res-latency').textContent = (Math.floor(Math.random()*20)+8) + 'ms';
+      document.getElementById('res-size').textContent = '0.3 KB';
+
+      let shownPath = (typedUrl || '').trim();
+      shownPath = shownPath.replace(/^https?:\/\/[^/]+/i, '') || '/';
+
+      const errJson = {
+        status: 404,
+        error: "Not Found",
+        message: "No endpoint matches this request.",
+        path: shownPath,
+        hint: "Check the left panel for available collections, or press Cmd+K to search commands."
+      };
+
+      const container = document.getElementById('json-output');
+      container.innerHTML = `
+        <div class="res-404">
+          <div class="res-404-code">404</div>
+          <div class="res-404-title">Endpoint not found</div>
+          <div class="res-404-desc">No route matches <span class="res-404-path">${escapeHtml(shownPath)}</span>. Try one of the collections on the left or open the command palette with <strong>⌘K</strong>.</div>
+        </div>`;
+
+      const lines = jsonToLines(errJson);
+      const jsonBlock = document.createElement('div');
+      jsonBlock.style.marginTop = '12px';
+      jsonBlock.style.borderTop = '1px solid var(--border)';
+      jsonBlock.style.paddingTop = '12px';
+      container.appendChild(jsonBlock);
+      lines.forEach((line, i) => {
+        const el = document.createElement('span');
+        el.className = 'json-line';
+        el.innerHTML = line;
+        jsonBlock.appendChild(el);
+        setTimeout(() => el.classList.add('appear'), i * 30);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
 
     function jsonToLines(obj, indent = 0) {
@@ -1532,6 +1666,97 @@
       if (endpoints) {
         endpoints.style.display = endpoints.style.display === 'none' ? 'block' : 'none';
       }
+    }
+
+    // ─── URL BAR AUTOCOMPLETE ────────────────────────────────
+    function urlSuggestionList(query) {
+      const q = (query || '').toLowerCase().trim();
+      const items = Object.keys(endpoints).map(id => ({ id, ep: endpoints[id] }));
+      if (!q) return items;
+      return items.filter(({ id, ep }) =>
+        ep.url.toLowerCase().includes(q) || id.toLowerCase().includes(q)
+      );
+    }
+
+    function highlightMatch(text, query) {
+      if (!query) return escapeHtml(text);
+      const idx = text.toLowerCase().indexOf(query.toLowerCase());
+      if (idx === -1) return escapeHtml(text);
+      return escapeHtml(text.slice(0, idx)) + '<span class="match">' + escapeHtml(text.slice(idx, idx + query.length)) + '</span>' + escapeHtml(text.slice(idx + query.length));
+    }
+
+    function renderUrlSuggestions(query) {
+      filteredUrlSuggestions = urlSuggestionList(query);
+      urlSuggestSelected = 0;
+      const box = document.getElementById('req-suggest');
+
+      if (filteredUrlSuggestions.length === 0) {
+        box.innerHTML = '<div class="req-suggest-empty">No matching endpoint — pressing Send will return 404</div>';
+        box.classList.add('open');
+        return;
+      }
+
+      box.innerHTML = filteredUrlSuggestions.map(({ id, ep }, i) => `
+        <div class="req-suggest-item ${i === urlSuggestSelected ? 'sel' : ''}" data-idx="${i}" onmousedown="pickUrlSuggestion(${i})">
+          <span class="req-suggest-method ${ep.method === 'POST' ? 'method-post' : 'method-get'}">${ep.method}</span>
+          <span class="req-suggest-path">${highlightMatch(ep.url, query)}</span>
+        </div>`).join('');
+      box.classList.add('open');
+    }
+
+    function onUrlFocus() {
+      renderUrlSuggestions(document.getElementById('req-url').value);
+    }
+
+    function onUrlInput() {
+      document.getElementById('req-url').classList.remove('invalid');
+      renderUrlSuggestions(document.getElementById('req-url').value);
+    }
+
+    function onUrlBlur() {
+      // Slight delay so a click on a suggestion (onmousedown) registers first.
+      setTimeout(closeUrlSuggestions, 120);
+    }
+
+    function closeUrlSuggestions() {
+      document.getElementById('req-suggest').classList.remove('open');
+    }
+
+    function pickUrlSuggestion(i) {
+      const item = filteredUrlSuggestions[i];
+      if (!item) return;
+      document.getElementById('req-url').value = item.ep.url;
+      document.getElementById('req-url').classList.remove('invalid');
+      closeUrlSuggestions();
+      document.getElementById('req-url').focus();
+    }
+
+    function onUrlKeydown(e) {
+      const box = document.getElementById('req-suggest');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!box.classList.contains('open')) { renderUrlSuggestions(document.getElementById('req-url').value); return; }
+        urlSuggestSelected = Math.min(urlSuggestSelected + 1, filteredUrlSuggestions.length - 1);
+        updateUrlSuggestSelection();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        urlSuggestSelected = Math.max(urlSuggestSelected - 1, 0);
+        updateUrlSuggestSelection();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (box.classList.contains('open') && filteredUrlSuggestions[urlSuggestSelected]) {
+          pickUrlSuggestion(urlSuggestSelected);
+        }
+        sendRequest();
+      } else if (e.key === 'Escape') {
+        closeUrlSuggestions();
+      }
+    }
+
+    function updateUrlSuggestSelection() {
+      document.querySelectorAll('.req-suggest-item').forEach((el, i) => {
+        el.classList.toggle('sel', i === urlSuggestSelected);
+      });
     }
 
     // ─── COMMAND PALETTE ─────────────────────────────────────
